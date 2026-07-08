@@ -1,0 +1,24 @@
+{
+  "stages": [
+    {
+      "name": "canary",
+      "groups": [
+        { "name": "dev" }
+      ],
+      "afterGates": [
+        {
+          "displayName": "Approve canary results before upgrading production",
+          "type": "Approval"
+        }
+      ],
+      "afterStageWaitInSeconds": 60
+    },
+    {
+      "name": "production",
+      "groups": [
+        { "name": "staging" },
+        { "name": "prod" }
+      ]
+    }
+  ]
+}

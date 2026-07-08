@@ -1,0 +1,26 @@
+# Local environment overrides
+.env
+*.local.sh
+*.local.ps1
+scripts/00-variables.local.sh
+
+# Kubeconfigs / credentials pulled during labs
+*.kubeconfig
+kubeconfig*
+*.pem
+*.pfx
+
+# Azure / tooling
+.azure/
+*.log
+*.tmp
+*.bak
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated stage files
+*.generated.json

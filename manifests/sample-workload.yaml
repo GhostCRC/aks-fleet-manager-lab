@@ -1,0 +1,90 @@
+# Optional demo workload.
+# Apply this to EACH member cluster before an upgrade to prove that a Fleet Manager
+# update run performs a rolling, surge-based node upgrade with no downtime.
+#
+#   kubectl apply -f manifests/sample-workload.yaml
+#   kubectl -n fleet-demo rollout status deploy/whoami
+#
+# Then watch availability during an update run:
+#   kubectl -n fleet-demo get pods -w
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fleet-demo
+  labels:
+    purpose: fleet-upgrade-demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: whoami
+  namespace: fleet-demo
+  labels:
+    app: whoami
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: whoami
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: whoami
+    spec:
+      # Spread pods across nodes so a node drain during upgrade cannot take them all out.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: whoami
+      containers:
+        - name: whoami
+          image: mcr.microsoft.com/azuredocs/aks-helloworld:v1
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: whoami-pdb
+  namespace: fleet-demo
+spec:
+  # Keep at least 2 pods available while nodes are cordoned/drained during an upgrade.
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: whoami
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: whoami
+  namespace: fleet-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: whoami
+  ports:
+    - port: 80
+      targetPort: 80

@@ -1,0 +1,24 @@
+{
+  "stages": [
+    {
+      "name": "dev",
+      "groups": [
+        { "name": "dev" }
+      ],
+      "afterStageWaitInSeconds": 120
+    },
+    {
+      "name": "staging",
+      "groups": [
+        { "name": "staging" }
+      ],
+      "afterStageWaitInSeconds": 120
+    },
+    {
+      "name": "prod",
+      "groups": [
+        { "name": "prod" }
+      ]
+    }
+  ]
+}
