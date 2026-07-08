@@ -143,7 +143,22 @@ aks-fleet-manager-lab/
 ├── scripts/                      # bash automation (Cloud Shell / Linux / Git Bash)
 │   └── powershell/               # PowerShell mirror (Windows)
 ├── config/stages/                # update-strategy stage definitions (JSON)
-└── manifests/                    # optional sample workload to prove zero-downtime
+├── manifests/                    # optional sample workload to prove zero-downtime
+└── presentation/                 # enablement slide deck (.pptx) + generator script
+```
+
+---
+
+## 🎤 Presentation
+
+A ready-to-present **enablement deck** lives in
+[`presentation/AKS-Fleet-Manager.pptx`](./presentation/AKS-Fleet-Manager.pptx) (18 slides, with
+speaker notes) — it explains Fleet Manager in detail and closes with a **Kubernetes Long-Term
+Support (LTS)** cost/benefit slide. Regenerate it anytime with:
+
+```bash
+pip install python-pptx
+python presentation/build_pptx.py
 ```
 
 ---
